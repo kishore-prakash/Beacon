@@ -1,0 +1,53 @@
+name: Beacon
+options:
+  deploymentTarget:
+    iOS: "18.5"
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    SWIFT_VERSION: "5.0"
+targets:
+  Beacon:
+    type: application
+    platform: iOS
+    sources: [Beacon]
+    info:
+      path: Beacon/Info.plist
+      properties:
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kishore.beacon
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: [-framework, Shared]
+    preBuildScripts:
+      - name: Build Shared
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          if [ -z "$JAVA_HOME" ] && [ -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]; then
+            export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+  BeaconUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [BeaconUITests]
+    dependencies:
+      - target: Beacon
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kishore.beacon.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Beacon
+schemes:
+  Beacon:
+    build:
+      targets:
+        Beacon: all
+    test:
+      targets: [BeaconUITests]
