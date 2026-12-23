@@ -1,4 +1,8 @@
 name: Beacon
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    exactVersion: 13.2.0
 options:
   deploymentTarget:
     iOS: "18.5"
@@ -11,10 +15,23 @@ targets:
     type: application
     platform: iOS
     sources: [Beacon]
+    dependencies:
+      - package: Firebase
+        product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseCore
+    entitlements:
+      path: Beacon/Beacon.entitlements
+      properties:
+        aps-environment: development
     info:
       path: Beacon/Info.plist
       properties:
         CADisableMinimumFrameDurationOnPhone: true
+        FirebaseMessagingAutoInitEnabled: false
+        FirebaseMessagingInstallationIdEnabled: true
+        FirebaseAppDelegateProxyEnabled: false
+        UIBackgroundModes: [remote-notification]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -22,7 +39,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kishore.beacon
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
-        OTHER_LDFLAGS: [-framework, Shared]
+        OTHER_LDFLAGS: [-ObjC, -framework, Shared]
     preBuildScripts:
       - name: Build Shared
         basedOnDependencyAnalysis: false

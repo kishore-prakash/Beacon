@@ -7,3 +7,5 @@ local.properties
 .DS_Store
 xcuserdata/
 *.xcodeproj/
+google-services.json
+GoogleService-Info.plist

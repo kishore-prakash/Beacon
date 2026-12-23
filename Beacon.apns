@@ -1,0 +1,21 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Road reopened",
+      "body": "Demo update: both lanes are open again."
+    },
+    "sound": "default",
+    "content-available": 1
+  },
+  "beacon": {
+    "id": "demo-feed",
+    "title": "Road reopened",
+    "area": "Halasuru, Bengaluru",
+    "latitude": 12.9755,
+    "longitude": 77.6245,
+    "severity": "Advisory",
+    "issued": "11:30 AM",
+    "summary": "Demo update: both lanes are open again.",
+    "update": "Crews have finished inspecting the underpass."
+  }
+}

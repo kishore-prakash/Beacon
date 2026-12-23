@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,6 +54,7 @@ private val teal = Color(0xFF00685F)
 fun AlertsScreen(
     state: AlertsUiState,
     onFilter: (AlertFilter) -> Unit,
+    onNotifications: () -> Unit,
     onOpen: (Alert) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF2F6F5))) {
@@ -59,11 +63,13 @@ fun AlertsScreen(
                 Icon(Icons.Default.Warning, null, tint = Color(0xFF9AECD3))
                 Text("  BEACON", color = Color.White, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = onNotifications) {
+                    Icon(Icons.Default.Notifications, "Enable notifications", tint = Color.White)
+                }
                 Text("DEMO DATA", color = Color(0xFF9AECD3), style = MaterialTheme.typography.labelMedium)
             }
-            Spacer(Modifier.height(24.dp))
             Text("Local alerts", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("Bengaluru  ·  ${state.alerts.count { !it.acknowledged }} pending", color = Color(0xFFB7D5D2))
+            Text("${state.alerts.count { !it.acknowledged }} pending", color = Color(0xFFB7D5D2))
         }
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -79,7 +85,14 @@ fun AlertsScreen(
                 )
             }
         }
+        val listState = rememberLazyListState()
+        LaunchedEffect(state.filter, state.visibleAlerts.firstOrNull()?.id) {
+            if (listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset == 0) {
+                listState.scrollToItem(0)
+            }
+        }
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

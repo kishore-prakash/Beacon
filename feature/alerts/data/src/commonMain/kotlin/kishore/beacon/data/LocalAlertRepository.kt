@@ -5,18 +5,38 @@ import kishore.beacon.domain.AlertRepository
 import kishore.beacon.domain.Severity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.Json
 
-interface Acknowledgements {
+interface AlertStore {
+    var messages: String
+
     fun contains(id: String): Boolean
 
     fun save(id: String, acknowledged: Boolean)
 }
 
 class LocalAlertRepository(
-    private val store: Acknowledgements,
+    private val store: AlertStore,
 ) : AlertRepository {
-    private val items = MutableStateFlow(sampleAlerts.map { it.copy(acknowledged = store.contains(it.id)) })
+    private var messages = runCatching { Json.decodeFromString<List<PushAlert>>(store.messages) }.getOrDefault(emptyList())
+    private val items = MutableStateFlow(loadAlerts())
     override val alerts = items.asStateFlow()
+
+    private fun loadAlerts() = (messages.map { it.toAlert() } + sampleAlerts).map {
+        it.copy(acknowledged = store.contains(it.id))
+    }
+
+    fun alertId(payload: String) = PushAlert.parse(payload)?.toAlert()?.id
+
+    fun receive(payload: String): Alert? {
+        val message = PushAlert.parse(payload) ?: return null
+        val alert = message.toAlert()
+        if (items.value.any { it.id == alert.id }) return null
+        messages = (listOf(message) + messages).take(100)
+        store.messages = Json.encodeToString(messages)
+        items.value = loadAlerts()
+        return alert
+    }
 
     override fun setAcknowledged(id: String, acknowledged: Boolean) {
         val current = items.value.firstOrNull { it.id == id } ?: return
